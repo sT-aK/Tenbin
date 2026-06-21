@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FFD23F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="てんびん">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>てんびん どうじょう</title>
+<style>
+:root{
+  --pop-yellow:#FFD23F; --pop-orange:#FF8C42; --pop-pink:#FF5D8F;
+  --pop-blue:#4ECDC4;  --pop-green:#7BD389;  --pop-purple:#A06CD5;
+  --bg-1:#FFF6E5; --bg-2:#E5F6FF; --ink:#3A2E39;
+  --ok:#7BD389; --ng:#FF5D8F;
+  --slot:#FFFFFF; --shadow:0 6px 0 rgba(0,0,0,.12);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; height:100%;}
+body{
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Rounded Mplus 1c",
+    "Yu Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(160deg,var(--bg-1),var(--bg-2));
+  background-attachment:fixed;
+  -webkit-user-select:none; user-select:none;
+  overflow-x:hidden;
+}
+#app{max-width:760px; margin:0 auto; padding:14px 14px calc(20px + env(safe-area-inset-bottom)); min-height:100%;}
+h1,h2,h3{margin:0; font-weight:800;}
+button{font-family:inherit; cursor:pointer; border:none;}
+
+/* ---- ボタン ---- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:64px; padding:14px 26px; border-radius:22px;
+  font-size:1.5rem; font-weight:800; color:#fff; background:var(--pop-orange);
+  box-shadow:var(--shadow); transition:transform .08s;
+}
+.btn:active{transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.12);}
+.btn.big{font-size:1.8rem; min-height:74px; width:100%;}
+.btn.yellow{background:var(--pop-yellow); color:var(--ink);}
+.btn.pink{background:var(--pop-pink);}
+.btn.blue{background:var(--pop-blue);}
+.btn.green{background:var(--pop-green);}
+.btn.purple{background:var(--pop-purple);}
+.btn.ghost{background:#fff; color:var(--ink); box-shadow:0 4px 0 rgba(0,0,0,.08);}
+.btn[disabled]{opacity:.45; filter:grayscale(.4);}
+
+/* ---- ホーム ---- */
+.home{text-align:center;}
+.title{font-size:2.6rem; line-height:1.1; margin-top:10px;
+  text-shadow:0 3px 0 #fff, 0 5px 0 rgba(0,0,0,.08);}
+.title .t1{color:var(--pop-pink);} .title .t2{color:var(--pop-blue);}
+.subtitle{font-size:1.05rem; color:#7a6b78; margin:6px 0 14px;}
+.scale-emoji{font-size:3.4rem; margin:4px;}
+.card{background:rgba(255,255,255,.7); border-radius:24px; padding:16px; margin:14px 0;
+  box-shadow:0 6px 18px rgba(0,0,0,.06);}
+.label{font-size:1.25rem; font-weight:800; margin-bottom:10px; display:flex; align-items:center; gap:8px; justify-content:center;}
+.choices{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+.chip{
+  min-height:60px; padding:10px 18px; border-radius:18px; font-size:1.2rem; font-weight:800;
+  background:#fff; color:var(--ink); box-shadow:0 4px 0 rgba(0,0,0,.08); border:3px solid transparent;
+  display:flex; align-items:center; gap:6px;
+}
+.chip.sel{border-color:var(--pop-purple); background:#fff; transform:translateY(1px);}
+.chip .emo{font-size:1.4rem;}
+.reward-row{display:flex; align-items:center; justify-content:center; gap:18px; font-size:1.3rem; font-weight:800; flex-wrap:wrap;}
+.reward-row .pill{background:#fff; border-radius:999px; padding:8px 16px; box-shadow:0 4px 0 rgba(0,0,0,.08);}
+
+/* ---- プレイ ---- */
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;}
+.topbar .info{display:flex; gap:10px; align-items:center; font-weight:800; font-size:1.1rem;}
+.iconbtn{width:54px; height:54px; border-radius:16px; background:#fff; box-shadow:0 4px 0 rgba(0,0,0,.08);
+  font-size:1.5rem; display:flex; align-items:center; justify-content:center; color:var(--ink);}
+.question{font-size:1.35rem; font-weight:800; text-align:center; margin:6px 0 10px;}
+
+.scales{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:8px;}
+.scale{width:158px; background:rgba(255,255,255,.55); border-radius:20px; padding:6px 4px 4px;}
+.scale.hl{outline:4px solid var(--pop-yellow); box-shadow:0 0 0 6px rgba(255,210,63,.35);}
+.scale svg{display:block; width:100%; height:auto;}
+.dish-obj{font-size:30px;}
+
+/* スロット */
+.answer{margin:12px 0 6px;}
+.ends{display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; padding:0 6px; color:#6b5c69;}
+.ends .heavy{color:var(--pop-pink);} .ends .light{color:var(--pop-blue);}
+.slots{display:flex; gap:10px; justify-content:center; margin:8px 0; flex-wrap:nowrap;}
+.slot{
+  flex:1 1 0; max-width:96px; aspect-ratio:1/1; border-radius:20px;
+  background:var(--slot); border:4px dashed #d9c9d6;
+  display:flex; align-items:center; justify-content:center; position:relative;
+  font-size:13px; color:#bdaeba; font-weight:800;
+}
+.slot .rank{position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+  background:var(--pop-purple); color:#fff; border-radius:999px; width:26px; height:26px;
+  display:flex; align-items:center; justify-content:center; font-size:.95rem; box-shadow:0 3px 0 rgba(0,0,0,.12);}
+.slot.over{border-color:var(--pop-purple); background:#FFF7FB;}
+
+.pool-label{text-align:center; font-weight:800; color:#6b5c69; margin-top:10px;}
+.pool{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; min-height:90px;
+  background:rgba(255,255,255,.4); border-radius:20px; padding:12px; margin-top:6px;}
+
+.token{
+  width:84px; height:84px; border-radius:22px; background:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:46px;
+  box-shadow:0 5px 0 rgba(0,0,0,.12); touch-action:none; position:relative;
+}
+.token.placed{box-shadow:0 4px 0 rgba(0,0,0,.10);}
+.token.dragging{opacity:.25;}
+.token-fly{position:fixed; z-index:999; pointer-events:none; transform:translate(-50%,-50%) scale(1.12);
+  width:84px; height:84px; border-radius:22px; background:#fff; display:flex; align-items:center;
+  justify-content:center; font-size:46px; box-shadow:0 10px 24px rgba(0,0,0,.25);}
+
+.play-actions{margin-top:14px;}
+
+/* ---- けっか ---- */
+.result{text-align:center;}
+.result .big-emo{font-size:5rem; animation:pop .5s ease;}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.result h2{font-size:2.2rem; margin:6px 0;}
+.result .ok{color:var(--ok);} .result .ng{color:var(--ng);}
+.correct-order{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:14px 0;}
+.correct-order .token{width:64px; height:64px; font-size:34px;}
+.confetti{position:fixed; inset:0; pointer-events:none; z-index:900; overflow:hidden;}
+.confetti i{position:absolute; top:-20px; width:12px; height:16px; border-radius:3px; animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+
+/* ---- 保護者 ---- */
+.parent .row{display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:#fff; border-radius:16px; padding:14px; margin:10px 0; box-shadow:0 4px 0 rgba(0,0,0,.06);}
+.parent .row .k{font-weight:800; font-size:1.1rem;}
+.toggle{width:74px; height:40px; border-radius:999px; background:#ddd; position:relative; transition:background .15s;}
+.toggle.on{background:var(--pop-green);}
+.toggle::after{content:""; position:absolute; top:4px; left:4px; width:32px; height:32px; border-radius:50%;
+  background:#fff; transition:left .15s; box-shadow:0 2px 4px rgba(0,0,0,.2);}
+.toggle.on::after{left:38px;}
+.gate{text-align:center;}
+.gate .q{font-size:2rem; font-weight:800; margin:12px 0;}
+.gate input{font-size:2rem; width:140px; text-align:center; padding:10px; border-radius:16px; border:3px solid #ddd;}
+.stat{font-size:1.2rem; margin:6px 0;}
+.sticker-book{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;}
+.sticker{width:64px; height:64px; border-radius:18px; background:#fff; display:flex; align-items:center;
+  justify-content:center; font-size:38px; box-shadow:0 4px 0 rgba(0,0,0,.1);}
+.sticker.locked{filter:grayscale(1); opacity:.35; font-size:30px;}
+
+.hint{text-align:center; color:#7a6b78; font-size:1rem; margin-top:8px;}
+.center{text-align:center;}
+.spacer{height:10px;}
+@media (max-width:380px){
+  .token{width:72px;height:72px;font-size:40px;}
+  .scale{width:140px;}
+  .title{font-size:2.2rem;}
+}
+.reduce-motion *{animation:none !important; transition:none !important;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   薄いユーティリティ
+   ============================================================ */
+var app = document.getElementById("app");
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==="class") e.className = attrs[k];
+    else if(k==="html") e.innerHTML = attrs[k];
+    else if(k.slice(0,2)==="on") e.addEventListener(k.slice(2), attrs[k]);
+    else if(attrs[k]!=null) e.setAttribute(k, attrs[k]);
+  }
+  if(kids!=null){
+    if(!Array.isArray(kids)) kids=[kids];
+    kids.forEach(function(c){ if(c==null) return;
+      e.appendChild(typeof c==="string"?document.createTextNode(c):c); });
+  }
+  return e;
+}
+function clear(node){ while(node.firstChild) node.removeChild(node.firstChild); }
+function rnd(n){ return Math.floor(Math.random()*n); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=rnd(i+1);var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+
+/* localStorage ラッパ（不可時メモリ fallback） */
+var mem = {};
+var hasLS = (function(){ try{ var k="__t"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return true;}catch(e){return false;} })();
+function jget(key, def){
+  try{ var v = hasLS ? localStorage.getItem(key) : mem[key];
+    return v==null ? def : JSON.parse(v); }catch(e){ return def; }
+}
+function jset(key, val){
+  var s = JSON.stringify(val);
+  try{ if(hasLS) localStorage.setItem(key,s); else mem[key]=s; }catch(e){ mem[key]=s; }
+}
+
+/* ============================================================
+   オブジェクト（物体）プールとテーマ
+   id は dedup と進捗キーの真実の源。
+   image があればそれを、無ければ emoji を使う（後で差し替え可）。
+   ============================================================ */
+function O(id,name,emoji){ return {id:id, name:name, emoji:emoji, image:null}; }
+var THEMES = {
+  animal: { id:"animal", name:"どうぶつ", emoji:"🐶", pool:[
+    O("dog","いぬ","🐶"),O("cat","ねこ","🐱"),O("rabbit","うさぎ","🐰"),O("bear","くま","🐻"),
+    O("panda","ぱんだ","🐼"),O("lion","らいおん","🦁"),O("tiger","とら","🐯"),O("monkey","さる","🐵"),
+    O("frog","かえる","🐸"),O("pig","ぶた","🐷"),O("cow","うし","🐮"),O("chick","ひよこ","🐔"),
+    O("penguin","ぺんぎん","🐧"),O("koala","こあら","🐨") ]},
+  fruit: { id:"fruit", name:"くだもの", emoji:"🍎", pool:[
+    O("apple","りんご","🍎"),O("orange","みかん","🍊"),O("banana","ばなな","🍌"),O("grape","ぶどう","🍇"),
+    O("strawberry","いちご","🍓"),O("peach","もも","🍑"),O("watermelon","すいか","🍉"),O("pineapple","ぱいなっぷる","🍍"),
+    O("pear","なし","🍐"),O("kiwi","きうい","🥝"),O("cherry","さくらんぼ","🍒") ]},
+  vehicle: { id:"vehicle", name:"のりもの", emoji:"🚗", pool:[
+    O("car","くるま","🚗"),O("suv","くるま2","🚙"),O("taxi","たくしー","🚕"),O("bus","ばす","🚌"),
+    O("police","ぱとかー","🚓"),O("fire","しょうぼうしゃ","🚒"),O("ambulance","きゅうきゅうしゃ","🚑"),
+    O("tractor","とらくたー","🚜"),O("bike","ばいく","🏍️"),O("bicycle","じてんしゃ","🚲"),O("truck","とらっく","🚚") ]},
+  nature: { id:"nature", name:"おはな", emoji:"🌸", pool:[
+    O("blossom","さくら","🌸"),O("sunflower","ひまわり","🌻"),O("tulip","ちゅーりっぷ","🌷"),O("rose","ばら","🌹"),
+    O("flower","おはな","🌼"),O("clover","くろーばー","🍀"),O("cactus","さぼてん","🌵"),O("palm","やし","🌴") ]},
+  food: { id:"food", name:"たべもの", emoji:"🍰", pool:[
+    O("cake","けーき","🍰"),O("burger","はんばーがー","🍔"),O("donut","どーなつ","🍩"),O("cookie","くっきー","🍪"),
+    O("riceball","おにぎり","🍙"),O("bread","ぱん","🍞"),O("pizza","ぴざ","🍕") ]},
+  people: { id:"people", name:"ひと", emoji:"👦", pool:[
+    O("boy","おとこのこ","👦"),O("girl","おんなのこ","👧"),O("baby","あかちゃん","👶"),O("woman","おかあさん","👩"),
+    O("man","おとうさん","👨"),O("grandma","おばあちゃん","👵"),O("grandpa","おじいちゃん","👴") ]}
+};
+var THEME_ORDER = ["animal","fruit","vehicle","nature","food","people"];
+function poolFor(themeId){
+  if(themeId==="mix"){
+    var all=[]; THEME_ORDER.forEach(function(t){ all=all.concat(THEMES[t].pool); });
+    return all;
+  }
+  return THEMES[themeId].pool.slice();
+}
+
+/* ============================================================
+   §5.2 自動生成アルゴリズム ＋ 一意性検証
+   generate(N, C) : 全レベル同一ロジック
+   ============================================================ */
+function permutations(arr){
+  // N<=5 なので全列挙してよい
+  if(arr.length<=1) return [arr.slice()];
+  var out=[];
+  for(var i=0;i<arr.length;i++){
+    var rest=arr.slice(); rest.splice(i,1);
+    permutations(rest).forEach(function(p){ out.push([arr[i]].concat(p)); });
+  }
+  return out;
+}
+// comparisons: 各要素 {heavy:id, light:id}（heavy が light より重い）
+function countLinearExtensions(ids, comparisons){
+  var perms = permutations(ids), count=0;
+  for(var p=0;p<perms.length;p++){
+    var pos={}; for(var i=0;i<perms[p].length;i++) pos[perms[p][i]]=i;
+    var ok=true;
+    for(var c=0;c<comparisons.length;c++){
+      if(pos[comparisons[c].heavy] >= pos[comparisons[c].light]){ ok=false; break; }
+    }
+    if(ok){ count++; if(count>1) return count; }
+  }
+  return count;
+}
+function generate(N, C, themeId){
+  var pool = poolFor(themeId);
+  for(var attempt=0; attempt<200; attempt++){
+    // 1. N 個ランダム重複なし
+    var objs = shuffle(pool).slice(0,N);
+    // 2. 正解の重さ順をランダム決定（index0 = いちばん重い）
+    var order = shuffle(objs);
+    // 3. 隣接順位ペアで比較を生成（C 個）
+    var comps = [];
+    for(var i=0;i<N-1 && i<C;i++){
+      comps.push({ heavy: order[i].id, light: order[i+1].id });
+    }
+    // 各天秤の左右をランダム、表示順もシャッフル
+    var ids = objs.map(function(o){return o.id;});
+    var scales = comps.map(function(cp){
+      var heavyLeft = Math.random()<0.5;
+      return {
+        heavy: cp.heavy, light: cp.light,
+        left:  heavyLeft ? cp.heavy : cp.light,
+        right: heavyLeft ? cp.light : cp.heavy,
+        heavyLeft: heavyLeft
+      };
+    });
+    scales = shuffle(scales);
+    // 4. 一意性検証
+    if(countLinearExtensions(ids, comps) === 1){
+      var byId={}; objs.forEach(function(o){ byId[o.id]=o; });
+      return {
+        N:N, objects:objs, byId:byId,
+        order: order.map(function(o){return o.id;}), // 正解（重い→軽い）
+        scales: scales
+      };
+    }
+  }
+  throw new Error("generate failed");
+}
+
+/* ============================================================
+   §6 レベル構成
+   ============================================================ */
+var LEVELS = {
+  1:{n:3, c:2, name:"やさしい", emoji:"🐣"},
+  2:{n:4, c:3, name:"ふつう",  emoji:"⭐"},
+  3:{n:5, c:4, name:"むずかしい", emoji:"🔥"}
+};
+
+/* ============================================================
+   §11 ごほうびシール
+   ============================================================ */
+var STICKERS = [
+  {id:"st1", emoji:"🌟", need:1},  {id:"st2", emoji:"🏅", need:3},
+  {id:"st3", emoji:"🎈", need:5},  {id:"st4", emoji:"🦄", need:8},
+  {id:"st5", emoji:"🚀", need:12}, {id:"st6", emoji:"👑", need:16},
+  {id:"st7", emoji:"🌈", need:20}, {id:"st8", emoji:"🎉", need:25},
+  {id:"st9", emoji:"💎", need:30}, {id:"st10",emoji:"🏆", need:40}
+];
+
+/* ============================================================
+   効果音（Web Audio API・合成）
+   ============================================================ */
+var AC=null;
+function audioCtx(){
+  if(!state.settings.sound) return null;
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(AC.state==="suspended") AC.resume();
+  return AC;
+}
+function tone(freq, start, dur, type, vol){
+  var ac=audioCtx(); if(!ac) return;
+  var o=ac.createOscillator(), g=ac.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  var t=ac.currentTime+start;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol||.2, t+.02);
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t+dur+.02);
+}
+var SFX={
+  click:function(){ tone(660,0,.08,"square",.18); },
+  snap: function(){ tone(880,0,.07,"triangle",.2); tone(1320,.04,.08,"sine",.12); },
+  win:  function(){ [523,659,784,1047].forEach(function(f,i){ tone(f,i*.1,.3,"triangle",.22);}); },
+  oops: function(){ tone(330,0,.18,"sine",.2); tone(247,.12,.25,"sine",.18); },
+  fan:  function(){ [523,659,784,1047,784,1047,1319].forEach(function(f,i){ tone(f,i*.09,.28,"square",.16);}); }
+};
+
+/* ============================================================
+   状態
+   ============================================================ */
+var state = {
+  view:"home",
+  settings: jget("tenbin:settings", {level:1, theme:"animal", sound:true, reduceMotion:false}),
+  progress: jget("tenbin:progress", {stars:0, streak:0, solved:0, attempts:0, wrongById:{}}),
+  stickers: jget("tenbin:stickers", []),
+  puzzle:null,
+  placement:null, // slotIndex -> objId | null
+  result:null
+};
+function saveSettings(){ jset("tenbin:settings", state.settings); }
+function saveProgress(){ jset("tenbin:progress", state.progress); }
+function saveStickers(){ jset("tenbin:stickers", state.stickers); }
+
+function applyMotionPref(){
+  document.body.classList.toggle("reduce-motion", !!state.settings.reduceMotion);
+}
+
+/* ============================================================
+   ルーター
+   ============================================================ */
+function go(view){ state.view=view; render(); window.scrollTo(0,0); }
+function render(){
+  applyMotionPref();
+  clear(app);
+  if(state.view==="home")   app.appendChild(renderHome());
+  else if(state.view==="play")   app.appendChild(renderPlay());
+  else if(state.view==="result") app.appendChild(renderResult());
+  else if(state.view==="parent") app.appendChild(renderParent());
+}
+
+/* ============================================================
+   ホーム
+   ============================================================ */
+function renderHome(){
+  var s=state.settings;
+  var wrap=el("div",{class:"home"});
+  wrap.appendChild(el("div",{class:"scale-emoji",html:"⚖️"}));
+  wrap.appendChild(el("h1",{class:"title",html:'<span class="t1">てんびん</span> <span class="t2">どうじょう</span>'}));
+  wrap.appendChild(el("div",{class:"subtitle"},"おもい じゅんに ならべよう！"));
+
+  // レベル選択
+  var lv=el("div",{class:"card"});
+  lv.appendChild(el("div",{class:"label",html:"🎚️ むずかしさ"}));
+  var lvc=el("div",{class:"choices"});
+  [1,2,3].forEach(function(n){
+    var L=LEVELS[n];
+    lvc.appendChild(el("button",{class:"chip"+(s.level===n?" sel":""), onclick:function(){
+      s.level=n; saveSettings(); SFX.click(); render();
+    }},[el("span",{class:"emo"},L.emoji), L.name]));
+  });
+  lv.appendChild(lvc);
+  wrap.appendChild(lv);
+
+  // テーマ選択
+  var th=el("div",{class:"card"});
+  th.appendChild(el("div",{class:"label",html:"🎨 テーマ"}));
+  var thc=el("div",{class:"choices"});
+  THEME_ORDER.forEach(function(t){
+    var T=THEMES[t];
+    thc.appendChild(el("button",{class:"chip"+(s.theme===t?" sel":""), onclick:function(){
+      s.theme=t; saveSettings(); SFX.click(); render();
+    }},[el("span",{class:"emo"},T.emoji), T.name]));
+  });
+  thc.appendChild(el("button",{class:"chip"+(s.theme==="mix"?" sel":""), onclick:function(){
+    s.theme="mix"; saveSettings(); SFX.click(); render();
+  }},[el("span",{class:"emo"},"🎁"), "こんごう"]));
+  th.appendChild(thc);
+  wrap.appendChild(th);
+
+  // ごほうび表示
+  var rw=el("div",{class:"card"});
+  rw.appendChild(el("div",{class:"reward-row"},[
+    el("div",{class:"pill"},"⭐ "+state.progress.stars),
+    el("div",{class:"pill"},"🔥 "+state.progress.streak),
+    el("div",{class:"pill"},"🏅 "+state.stickers.length)
+  ]));
+  wrap.appendChild(rw);
+
+  wrap.appendChild(el("button",{class:"btn big pink", onclick:function(){ audioCtx(); SFX.click(); startPuzzle(); }},"▶ スタート"));
+  wrap.appendChild(el("div",{class:"spacer"}));
+  wrap.appendChild(el("button",{class:"btn ghost", onclick:function(){ SFX.click(); go("parent"); }},"🔒 ほごしゃの ぺーじ"));
+  return wrap;
+}
+
+/* ============================================================
+   プレイ開始
+   ============================================================ */
+function startPuzzle(){
+  var L=LEVELS[state.settings.level];
+  state.puzzle=generate(L.n, L.c, state.settings.theme);
+  state.placement=new Array(L.n).fill(null);
+  state.hintScale=-1;
+  go("play");
+}
+
+/* ---- 天秤 SVG ---- */
+function scaleSVG(scale, objById, idx){
+  // 重い側が下に下がる。傾き角。
+  var tilt = scale.heavyLeft ? -11 : 11; // 左が重い→左が下がる→反時計回り？ 視覚的に左皿を下げる
+  // SVG 座標: 棒を中心(80,46)で回転。heavyLeft なら左を下げる = 正の回転(時計回りで右下がり)に注意
+  // ここでは「左が重い」→左皿が下がる: rotate を正にすると右下がりなので、左を下げるには負。
+  var ns="http://www.w3.org/2000/svg";
+  var svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 160 150");
+  function E(t,a){ var n=document.createElementNS(ns,t); for(var k in a) n.setAttribute(k,a[k]); return n; }
+  // 支柱
+  svg.appendChild(E("rect",{x:76,y:46,width:8,height:78,rx:4,fill:"#A0826D"}));
+  // 台
+  svg.appendChild(E("rect",{x:46,y:122,width:68,height:12,rx:6,fill:"#7a5c44"}));
+  // 支点（三角）
+  svg.appendChild(E("polygon",{points:"80,30 64,52 96,52",fill:"#FF8C42"}));
+  // 回転グループ（棒＋皿＋物体）
+  var g=E("g",{});
+  var rot = scale.heavyLeft ? -12 : 12;
+  g.setAttribute("transform","rotate("+rot+" 80 46)");
+  if(!document.body.classList.contains("reduce-motion")){
+    var an=E("animateTransform",{attributeName:"transform", type:"rotate", from:"0 80 46",
+      to:rot+" 80 46", dur:"0.7s", begin:(idx*0.12)+"s", fill:"freeze", calcMode:"spline",
+      keySplines:"0.2 0.8 0.2 1", keyTimes:"0;1"});
+    g.appendChild(an);
+  }
+  // 棒
+  g.appendChild(E("rect",{x:14,y:42,width:132,height:8,rx:4,fill:"#4ECDC4"}));
+  // ひも＋皿（左右）
+  function dish(cx){
+    g.appendChild(E("line",{x1:cx,y1:46,x2:cx,y2:74,stroke:"#3A2E39","stroke-width":2}));
+    g.appendChild(E("path",{d:"M "+(cx-26)+" 74 Q "+cx+" 96 "+(cx+26)+" 74 Z",fill:"#FFD23F",stroke:"#e0b62f","stroke-width":2}));
+  }
+  dish(24); dish(136);
+  svg.appendChild(g);
+
+  // 物体（絵文字）を皿の上に。foreignObject ではなく text で。
+  function obj(cx, id){
+    var o=objById[id];
+    var t=E("text",{x:cx,y:70,"text-anchor":"middle","font-size":"30"});
+    t.textContent=o.emoji;
+    g.appendChild(t);
+  }
+  obj(24, scale.left); obj(136, scale.right);
+  return svg;
+}
+
+/* ============================================================
+   プレイ画面
+   ============================================================ */
+function renderPlay(){
+  var P=state.puzzle, L=LEVELS[state.settings.level];
+  var wrap=el("div",{class:"play"});
+
+  // トップバー
+  var top=el("div",{class:"topbar"});
+  top.appendChild(el("button",{class:"iconbtn",onclick:function(){SFX.click(); go("home");},html:"🏠"}));
+  top.appendChild(el("div",{class:"info"},[
+    el("span",{},"⭐ "+state.progress.stars),
+    el("span",{},LEVELS[state.settings.level].emoji+" "+L.name)
+  ]));
+  top.appendChild(el("button",{class:"iconbtn",onclick:function(){SFX.click(); startPuzzle();},html:"🔄"}));
+  wrap.appendChild(top);
+
+  wrap.appendChild(el("div",{class:"question"},"てんびんを みて おもい じゅんに ならべてね"));
+
+  // 天秤群
+  var scales=el("div",{class:"scales"});
+  P.scales.forEach(function(sc, i){
+    var box=el("div",{class:"scale"+(state.hintScale===i?" hl":"")});
+    box.appendChild(scaleSVG(sc, P.byId, i));
+    scales.appendChild(box);
+  });
+  wrap.appendChild(scales);
+
+  // 解答スロット
+  var ans=el("div",{class:"answer"});
+  ans.appendChild(el("div",{class:"ends"},[
+    el("span",{class:"heavy"},"← おもい"),
+    el("span",{class:"light"},"かるい →")
+  ]));
+  var slots=el("div",{class:"slots"});
+  for(var i=0;i<P.N;i++){
+    (function(idx){
+      var slot=el("div",{class:"slot","data-slot":idx});
+      slot.appendChild(el("div",{class:"rank"}, String(idx+1)));
+      var occ=state.placement[idx];
+      if(occ){ slot.appendChild(makeToken(occ, "slot", idx)); }
+      slots.appendChild(slot);
+    })(i);
+  }
+  ans.appendChild(slots);
+  wrap.appendChild(ans);
+
+  // えらぶエリア
+  wrap.appendChild(el("div",{class:"pool-label"},"⬇️ えらぶエリア"));
+  var pool=el("div",{class:"pool","data-pool":"1"});
+  P.objects.forEach(function(o){
+    if(state.placement.indexOf(o.id)===-1){
+      pool.appendChild(makeToken(o.id, "pool", -1));
+    }
+  });
+  wrap.appendChild(pool);
+
+  // できた！ボタン
+  var filled = state.placement.every(function(x){return x!=null;});
+  var act=el("div",{class:"play-actions"});
+  act.appendChild(el("button",{class:"btn big green", disabled: filled?null:"disabled",
+    onclick:function(){ if(filled) judge(); }}, filled ? "✅ できた！" : "ぜんぶ ならべてね"));
+  wrap.appendChild(act);
+
+  return wrap;
+}
+
+function makeToken(objId, where, slotIdx){
+  var o=state.puzzle.byId[objId];
+  var t=el("div",{class:"token"+(where==="slot"?" placed":""),"data-obj":objId});
+  t.textContent=o.emoji;
+  attachDrag(t, objId);
+  return t;
+}
+
+/* ============================================================
+   §8.2 ドラッグ＆ドロップ（Pointer Events / 指・マウス両対応）
+   ============================================================ */
+var drag=null;
+function attachDrag(tokenEl, objId){
+  tokenEl.addEventListener("pointerdown", function(ev){
+    ev.preventDefault();
+    if(drag) return;
+    var rect=tokenEl.getBoundingClientRect();
+    var fly=el("div",{class:"token-fly"}); fly.textContent=tokenEl.textContent;
+    document.body.appendChild(fly);
+    drag={ objId:objId, el:tokenEl, fly:fly };
+    tokenEl.classList.add("dragging");
+    moveFly(ev.clientX, ev.clientY);
+    window.addEventListener("pointermove", onMove, {passive:false});
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  });
+}
+function moveFly(x,y){ if(drag){ drag.fly.style.left=x+"px"; drag.fly.style.top=y+"px"; } }
+function onMove(ev){
+  if(!drag) return;
+  ev.preventDefault();
+  moveFly(ev.clientX, ev.clientY);
+  // ハイライト
+  var tgt=dropTarget(ev.clientX, ev.clientY);
+  document.querySelectorAll(".slot.over").forEach(function(s){s.classList.remove("over");});
+  if(tgt && tgt.type==="slot") tgt.node.classList.add("over");
+}
+function dropTarget(x,y){
+  var elAt=document.elementFromPoint(x,y);
+  if(!elAt) return null;
+  var slot=elAt.closest ? elAt.closest(".slot") : null;
+  if(slot) return {type:"slot", idx:parseInt(slot.getAttribute("data-slot"),10), node:slot};
+  var pool=elAt.closest ? elAt.closest(".pool") : null;
+  if(pool) return {type:"pool"};
+  return null;
+}
+function onUp(ev){
+  if(!drag) return;
+  var tgt=dropTarget(ev.clientX, ev.clientY);
+  var objId=drag.objId;
+  document.body.removeChild(drag.fly);
+  drag.el.classList.remove("dragging");
+  window.removeEventListener("pointermove", onMove);
+  window.removeEventListener("pointerup", onUp);
+  window.removeEventListener("pointercancel", onUp);
+  drag=null;
+  document.querySelectorAll(".slot.over").forEach(function(s){s.classList.remove("over");});
+
+  if(tgt){
+    placeObject(objId, tgt);
+    SFX.snap();
+  }
+}
+// objId を tgt(slot/pool) に置く。スワップ対応。
+function placeObject(objId, tgt){
+  var pl=state.placement;
+  var from = pl.indexOf(objId); // 元々スロットにあったか
+  if(tgt.type==="pool"){
+    if(from!==-1) pl[from]=null;
+  } else { // slot
+    var dest=tgt.idx;
+    var occupant=pl[dest];
+    if(from!==-1) pl[from]=null;
+    if(occupant && occupant!==objId){
+      // スワップ: 既存を元の場所へ、無ければプールへ
+      if(from!==-1) pl[from]=occupant;
+    }
+    pl[dest]=objId;
+  }
+  render();
+}
+
+/* ============================================================
+   判定
+   ============================================================ */
+function judge(){
+  var P=state.puzzle;
+  var correct = state.placement.every(function(id,i){ return id===P.order[i]; });
+  state.progress.attempts++;
+  if(correct){
+    state.progress.solved++;
+    state.progress.stars++;
+    state.progress.streak++;
+    // シール獲得チェック
+    var newSticker=null;
+    STICKERS.forEach(function(st){
+      if(state.progress.solved>=st.need && state.stickers.indexOf(st.id)===-1){
+        state.stickers.push(st.id); newSticker=newSticker||st;
+      }
+    });
+    saveProgress(); saveStickers();
+    state.result={ok:true, sticker:newSticker};
+    SFX.win(); if(newSticker) setTimeout(SFX.fan,500);
+  } else {
+    state.progress.streak=0;
+    // よく間違える物体の記録（先頭スロットの誤り等を簡易集計）
+    state.placement.forEach(function(id,i){
+      if(id!==P.order[i]){ state.progress.wrongById[id]=(state.progress.wrongById[id]||0)+1; }
+    });
+    saveProgress();
+    state.result={ok:false};
+    SFX.oops();
+  }
+  go("result");
+}
+
+/* ============================================================
+   けっか画面
+   ============================================================ */
+function renderResult(){
+  var r=state.result, P=state.puzzle;
+  var wrap=el("div",{class:"result"});
+  if(r.ok){
+    confetti();
+    wrap.appendChild(el("div",{class:"big-emo",html:"🎉"}));
+    wrap.appendChild(el("h2",{class:"ok"},"せいかい！"));
+    wrap.appendChild(el("div",{class:"subtitle"},"おもい じゅんに ならべられたね！"));
+    if(r.sticker){
+      var sb=el("div",{class:"card center"});
+      sb.appendChild(el("div",{class:"label",html:"🎁 あたらしい シール ゲット！"}));
+      sb.appendChild(el("div",{class:"big-emo",html:r.sticker.emoji}));
+      wrap.appendChild(sb);
+    }
+    wrap.appendChild(el("div",{class:"reward-row"},[
+      el("div",{class:"pill"},"⭐ "+state.progress.stars),
+      el("div",{class:"pill"},"🔥 "+state.progress.streak)
+    ]));
+    wrap.appendChild(el("div",{class:"spacer"}));
+    wrap.appendChild(el("button",{class:"btn big pink",onclick:function(){SFX.click(); startPuzzle();}},"➡️ つぎへ"));
+  } else {
+    wrap.appendChild(el("div",{class:"big-emo",html:"🤔"}));
+    wrap.appendChild(el("h2",{class:"ng"},"おしいね！"));
+    wrap.appendChild(el("div",{class:"subtitle"},"てんびんを もういちど みてみよう"));
+    // 正解の並びは見せず、ヒント（関係する天秤を光らせる）
+    wrap.appendChild(el("div",{class:"spacer"}));
+    wrap.appendChild(el("button",{class:"btn big green",onclick:function(){
+      SFX.click();
+      // 同じ問題に戻り、ヒントとして天秤を1つ光らせる
+      state.hintScale = rnd(state.puzzle.scales.length);
+      go("play");
+    }},"🔁 もういちど"));
+  }
+  wrap.appendChild(el("div",{class:"spacer"}));
+  wrap.appendChild(el("button",{class:"btn ghost",onclick:function(){SFX.click(); go("home");}},"🏠 おうちへ"));
+  return wrap;
+}
+function confetti(){
+  if(document.body.classList.contains("reduce-motion")) return;
+  var c=el("div",{class:"confetti"});
+  var cols=["#FFD23F","#FF8C42","#FF5D8F","#4ECDC4","#7BD389","#A06CD5"];
+  for(var i=0;i<40;i++){
+    var p=el("i");
+    p.style.left=rnd(100)+"%";
+    p.style.background=cols[rnd(cols.length)];
+    p.style.animationDuration=(1.5+Math.random()*1.5)+"s";
+    p.style.animationDelay=(Math.random()*0.4)+"s";
+    c.appendChild(p);
+  }
+  document.body.appendChild(c);
+  setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 3500);
+}
+
+/* ============================================================
+   保護者エリア（計算ゲート）
+   ============================================================ */
+function renderParent(){
+  // ゲート未通過なら計算問題
+  if(!state.parentUnlocked){
+    var a=3+rnd(6), b=2+rnd(6);
+    state._gate=a+b;
+    var wrap=el("div",{class:"parent gate"});
+    wrap.appendChild(el("h2",{},"🔒 ほごしゃの ぺーじ"));
+    wrap.appendChild(el("div",{class:"subtitle"},"したの けいさんを いれてね（おとなのひと）"));
+    wrap.appendChild(el("div",{class:"q"}, a+" + "+b+" = ?"));
+    var inp=el("input",{type:"number",inputmode:"numeric"});
+    wrap.appendChild(inp);
+    wrap.appendChild(el("div",{class:"spacer"}));
+    wrap.appendChild(el("button",{class:"btn",onclick:function(){
+      if(parseInt(inp.value,10)===state._gate){ state.parentUnlocked=true; SFX.snap(); render(); }
+      else { SFX.oops(); inp.value=""; inp.focus(); }
+    }},"はいる"));
+    wrap.appendChild(el("div",{class:"spacer"}));
+    wrap.appendChild(el("button",{class:"btn ghost",onclick:function(){SFX.click(); go("home");}},"← もどる"));
+    return wrap;
+  }
+
+  var s=state.settings, pr=state.progress;
+  var wrap=el("div",{class:"parent"});
+  var top=el("div",{class:"topbar"});
+  top.appendChild(el("button",{class:"iconbtn",onclick:function(){state.parentUnlocked=false; SFX.click(); go("home");},html:"🏠"}));
+  top.appendChild(el("h2",{},"ほごしゃ せってい"));
+  top.appendChild(el("span",{},""));
+  wrap.appendChild(top);
+
+  // 音 ON/OFF
+  var rowSound=el("div",{class:"row"});
+  rowSound.appendChild(el("div",{class:"k"},"🔊 おと"));
+  var tg=el("div",{class:"toggle"+(s.sound?" on":"")});
+  tg.addEventListener("click",function(){ s.sound=!s.sound; saveSettings(); if(s.sound) SFX.snap(); render(); });
+  rowSound.appendChild(tg);
+  wrap.appendChild(rowSound);
+
+  // アニメ控えめ
+  var rowMo=el("div",{class:"row"});
+  rowMo.appendChild(el("div",{class:"k"},"🌀 アニメを ひかえめに"));
+  var tg2=el("div",{class:"toggle"+(s.reduceMotion?" on":"")});
+  tg2.addEventListener("click",function(){ s.reduceMotion=!s.reduceMotion; saveSettings(); render(); });
+  rowMo.appendChild(tg2);
+  wrap.appendChild(rowMo);
+
+  // 既定レベル
+  var rowLv=el("div",{class:"row"});
+  rowLv.appendChild(el("div",{class:"k"},"🎚️ きほんの むずかしさ"));
+  var lvc=el("div",{class:"choices"});
+  [1,2,3].forEach(function(n){
+    lvc.appendChild(el("button",{class:"chip"+(s.level===n?" sel":""),onclick:function(){s.level=n;saveSettings();render();}},LEVELS[n].name));
+  });
+  rowLv.appendChild(lvc);
+  wrap.appendChild(rowLv);
+
+  // 成績
+  var stat=el("div",{class:"card"});
+  stat.appendChild(el("div",{class:"label",html:"📊 せいせき"}));
+  var rate = pr.attempts? Math.round(pr.solved/pr.attempts*100):0;
+  stat.appendChild(el("div",{class:"stat"},"といた かず: "+pr.attempts+" もん"));
+  stat.appendChild(el("div",{class:"stat"},"せいかい: "+pr.solved+" もん（"+rate+"%）"));
+  stat.appendChild(el("div",{class:"stat"},"いまの れんぞく: "+pr.streak));
+  stat.appendChild(el("div",{class:"stat"},"⭐ スター: "+pr.stars));
+  // よく間違える物体
+  var wrongs=Object.keys(pr.wrongById||{}).map(function(id){return {id:id,n:pr.wrongById[id]};})
+    .sort(function(a,b){return b.n-a.n;}).slice(0,5);
+  if(wrongs.length){
+    var em=allEmoji();
+    stat.appendChild(el("div",{class:"stat"},"よく まちがえる: "+wrongs.map(function(w){return (em[w.id]||"?")+"×"+w.n;}).join("  ")));
+  }
+  wrap.appendChild(stat);
+
+  // シール帳
+  var book=el("div",{class:"card"});
+  book.appendChild(el("div",{class:"label",html:"🏅 シールちょう ("+state.stickers.length+"/"+STICKERS.length+")"}));
+  var sb=el("div",{class:"sticker-book"});
+  STICKERS.forEach(function(st){
+    var got=state.stickers.indexOf(st.id)!==-1;
+    sb.appendChild(el("div",{class:"sticker"+(got?"":" locked")}, got?st.emoji:"🔒"));
+  });
+  book.appendChild(sb);
+  wrap.appendChild(book);
+
+  // 進捗リセット
+  wrap.appendChild(el("button",{class:"btn pink",onclick:function(){
+    if(confirm("すすみぐあい・シールを ぜんぶ けします。よろしいですか？")){
+      state.progress={stars:0,streak:0,solved:0,attempts:0,wrongById:{}};
+      state.stickers=[]; saveProgress(); saveStickers(); SFX.click(); render();
+    }
+  }},"🗑️ すすみぐあいを リセット"));
+  return wrap;
+}
+function allEmoji(){
+  var m={}; THEME_ORDER.forEach(function(t){ THEMES[t].pool.forEach(function(o){m[o.id]=o.emoji;}); }); return m;
+}
+
+/* ============================================================
+   起動
+   ============================================================ */
+applyMotionPref();
+render();
+
+// Service Worker 登録（PWA / オフライン）
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
