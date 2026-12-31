@@ -1,7 +1,7 @@
 /* てんびん どうじょう — Service Worker（キャッシュファースト / オフライン対応）
    index.html・アイコンを変更したら CACHE を上げること（例 tenbin-v1 → tenbin-v2）。
    新規アセットを足したら ASSETS にも追加。 */
-var CACHE = "tenbin-v1";
+var CACHE = "tenbin-v2";
 var ASSETS = [
   "./",
   "./index.html",
